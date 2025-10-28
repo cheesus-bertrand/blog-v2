@@ -1,0 +1,36 @@
+{% extends 'base.twig' %}
+
+{% block title %}Add New Comment - Basic Blog{% endblock %}
+
+{% block content %}
+	
+	{% if message is not empty %}
+		<p class="alert-{{ message.type }}">{{ message.text }}</p>
+	{% endif %}
+
+	<div class="form-area">
+		<h2>{{ title }}</h2> 
+		
+		<form method="POST" action="{{ base }}comment/store/{{ post_id }}">
+			
+			<select name="user_id" required>
+				<option value="">Comment Author</option>
+				{% for user in users %}
+					<option value="{{ user.id }}">
+						{{ user.username }}
+					</option>
+				{% endfor %}
+			</select>
+			
+			<textarea name="comment_text" 
+					  placeholder="Your Comment..." 
+					  rows="5" 
+					  required></textarea>
+
+			<button type="submit">Publish Comment</button>
+		</form>
+		
+		<p><a href="{{ base }}" class="back-link">Cancel</a></p>
+	</div>
+	
+{% endblock %}

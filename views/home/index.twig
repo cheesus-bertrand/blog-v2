@@ -1,0 +1,92 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+	
+	{% if message is not empty %}
+		<p class="alert-{{ message.type }}">{{ message.text }}</p>
+	{% endif %}
+	
+	<h2>Recent Posts</h2>
+	
+	{% if posts is not empty %}
+		<div class="post-list">
+			{% for post in posts %}
+				{% set authorName = userLookup[post.user_id] ?? 'Unknown Author' %}
+				{% set categoryName = categoryLookup[post.category_id] ?? 'Unknown Category' %}
+				
+				<div class="post-card">
+					<h3><a href="{{ base }}post/show/{{ post.id }}">{{ post.title }}</a></h3>
+					
+					<div class="post-meta">
+						{{ authorName }} | 
+						{{ categoryName }} | 
+						{{ post.created_at|date('Y-m-d') }}
+					</div>
+
+					<p>{{ post.content|nl2br }}</p>
+					
+					<div class="actions">
+						<a href="{{ base }}comment/create/{{ post.id }}">Add a Comment</a> |
+						<a href="{{ base }}post/edit/{{ post.id }}">Edit</a> | 
+						<a href="{{ base }}post/delete/{{ post.id }}">Delete</a>
+					</div>
+					
+					<div class="comment-section">
+						<h4>Comments</h4>
+						
+						{% if post.comments is not empty %}
+							{% for comment in post.comments %}
+								{% set commenterName = userLookup[comment.user_id] ?? 'Unknown User' %}
+
+								<div class="comment-card">
+									<p>[ {{ commenterName }} ]</p>
+									<p>{{ comment.comment_text|nl2br }}</p>
+									<small>on {{ comment.created_at|date('Y-m-d H:i') }}</small>
+									
+									<div class="actions">
+										<a href="{{ base }}comment/edit/{{ comment.id }}">Edit</a> | 
+										<a href="{{ base }}comment/delete/{{ comment.id }}">Delete</a>
+									</div>
+								</div>
+							{% endfor %}
+						{% else %}
+							<small>No comments yet. Be the first!</small>
+						{% endif %}
+					</div>
+				</div>
+			{% endfor %}
+		</div>
+	{% else %}
+		<p>No posts found. Use the form below to create one!</p>
+	{% endif %}
+
+	<div class="form-area">
+		<h2>Create a New Post</h2>
+		<form method="POST" action="{{ base }}post/store">
+			
+			<input type="text" name="title" placeholder="Post Title" required>
+			
+			<textarea name="content" placeholder="Post Content..." rows="5" required></textarea>
+			
+			<select name="user_id" required>
+				<option value="">Author</option>
+				{% for user in users %}
+					<option value="{{ user.id }}">
+						{{ user.username }}
+					</option>
+				{% endfor %}
+			</select>
+
+			<select name="category_id" required>
+				<option value="">Category</option>
+				{% for category in categories %}
+					<option value="{{ category.id }}">
+						{{ category.name }}
+					</option>
+				{% endfor %}
+			</select>
+
+			<button type="submit">Publish Post</button>
+		</form>
+	</div>
+{% endblock %}
